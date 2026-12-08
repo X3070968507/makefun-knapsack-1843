@@ -11,6 +11,16 @@ from bisect import bisect_right
 
 
 def cap_dp(items, cap):
+    if len(items) > 4 * (cap + 1):
+        # At most cap // w items of weight w can ever fit; keep only the
+        # most valuable ones of each weight (huge win when n >> cap).
+        by_weight = {}
+        for w, v in items:
+            by_weight.setdefault(w, []).append(v)
+        items = []
+        for w, values in by_weight.items():
+            values.sort(reverse=True)
+            items += [(w, v) for v in values[: cap // w]]
     dp = [0] * (cap + 1)
     for w, v in items:
         dp[w:] = [a if a >= b + v else b + v for a, b in zip(dp[w:], dp)]
